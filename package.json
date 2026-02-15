@@ -1,0 +1,35 @@
+{
+  "name": "polymarket-tradingbot-template",
+  "version": "1.0.0",
+  "description": "Polymarket trading bot template (execution + monitoring, no strategy).",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "market:info": "tsx src/tools/market-info.ts",
+    "ws:orderbook": "tsx src/tools/orderbook-ws-debug.ts",
+    "ob:rest": "tsx src/tools/orderbook-rest.ts",
+    "redeem": "tsx src/tools/redeem.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@catalyst-team/poly-sdk": "^0.3.0",
+    "@polymarket/clob-client": "^5.1.3",
+    "@polymarket/order-utils": "^3.0.1",
+    "@polymarket/real-time-data-client": "^1.0.6",
+    "dotenv": "^17.2.3",
+    "ethers": "^5.7.2",
+    "ws": "^8.19.0",
+    "yaml": "^2.8.2",
+    "zod": "^4.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

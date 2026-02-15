@@ -1,0 +1,109 @@
+# Polymarket Trading Bot Template (NO strategy)
+#
+# 说明：
+# - 这是“底座配置”，项目本身不包含任何自动交易策略
+# - 你后续写新策略时，直接读取本配置 + 调用 Executor 的下单/撤单/merge 等能力即可
+
+mode: DRY_RUN # DRY_RUN | LIVE
+
+market:
+  # 选择 15m UP/DOWN 市场的标的
+  asset: "ETH" # ETH | BTC | SOL | XRP
+  window_sec: 900
+
+  # 行情 WS（Chainlink/Binance）使用哪个客户端：
+  # - official（推荐）：直接使用 @polymarket/real-time-data-client
+  # - poly-sdk：使用 @catalyst-team/poly-sdk 的封装
+  crypto_ws:
+    provider: official
+    host: "" # 可选：自定义 WS host；留空用默认
+
+  # 价格源健康监控 + 自动重连/兜底
+  chainlink:
+    reconnect_enabled: true
+    stale_ms: 30000
+    min_interval_ms: 30000
+    # 兜底：Chainlink 短暂断更时用 Binance 顶住（不让主循环停摆）
+    binance_fallback:
+      enabled: true
+      chainlink_stale_ms: 1000
+      binance_max_age_ms: 1500
+
+  # 订单簿：WS 为主，REST 为兜底（断更才补一次快照）
+  orderbook:
+    reseed_enabled: true
+    stale_ms: 30000
+    min_interval_ms: 30000
+
+  # 自动换到下一场 15m market
+  auto_roll:
+    enabled: true
+    cancel_open_orders: true
+
+  # 手动指定 market（当你不想用 asset 自动解析时）
+  manual:
+    condition_id: ""
+    yes_token_id: ""
+    no_token_id: ""
+
+loop:
+  # 模板默认 200ms 足够做监控/执行层；策略需要更高频时再调小
+  interval_ms: 200
+
+order:
+  # shares（份额），不是 USDC
+  up_size: 5
+  down_size: 5
+
+risk:
+  max_net_position: 15
+  net_position_mode: CONSERVATIVE
+  consensus_threshold: 0.01
+
+execution:
+  maker_limit_expiration_sec: 60
+  maker_order_timeout_sec: 2
+  taker_limit_expiration_sec: 5
+  entry_order_debounce_ms: 2000
+
+  # 链上持仓（ERC1155）读取：建议你在 .env 里配置 POLY_RPC_URL / POLY_RPC_WS_URL
+  onchain_positions:
+    enabled: true
+    http_rpc_url: "" # 留空 => 回退到 .env 的 POLY_RPC_URL
+    ws_rpc_url: ""   # 留空 => 回退到 .env 的 POLY_RPC_WS_URL
+    max_age_ms: 900
+    clob_parallel:
+      enabled: true
+      refresh_ms: 1000
+      diff_notice_threshold: 0.01
+      notice_min_interval_ms: 30000
+
+  merge:
+    enabled: true
+    rpc_url: "" # 留空 => 回退到 .env 的 POLY_RPC_URL
+    auto_approve: false
+    scheduled:
+      enabled: true
+      interval_sec: 60
+      merge_threshold: 0
+
+sdk:
+  chain_id: 137
+  clob:
+    signature_type: 0
+    funder_address: ""
+
+logging:
+  level: INFO
+
+tui:
+  enabled: true
+  refresh_ms: 200
+  max_recent_tx: 12
+  # width: 150
+  live_positions:
+    enabled: true
+    refresh_ms: 1000
+    pnl_enabled: true
+    pnl_refresh_ms: 2000
+
